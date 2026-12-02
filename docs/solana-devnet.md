@@ -29,7 +29,7 @@ Before broadcast, the public sale intent, signature and validity window are save
 
 ## Project recovery
 
-The encrypted backup restores key material on another device. Public progress (mint/pool flags and transaction signatures) is stored separately in the original browser. It is not yet a cross-device project journal. Save the public mint/pool addresses. The Check on-chain progress button restores verified mint/pool flags after an uncertain response or a move to another device; paste the saved pool address when needed. This devnet version intentionally permits one purchase batch per project and never silently repeats all purchases. Keep the original browser storage until checking the batch is complete. An audited mainnet release, richer recovery, and comprehensive live testing are separate milestones; this test feature must not be presented as already verified with real funds.
+Current encrypted backups restore both key material and a validated public project journal on another device. Older wallet-only files restore keys but may require the original browser's newer complete snapshot to recover trade history. Public progress is also retained in the original browser for reload recovery. The Check on-chain progress button restores verified mint/pool flags after an uncertain response or a move to another device; paste the saved pool address when needed. This devnet version intentionally permits one purchase batch per project and never silently repeats all purchases. Keep the original browser storage until checking the batch is complete. Comprehensive live testing remains a separate verification step; see [funded devnet verification](live-verification.md).
 
 ## Dependencies and validation
 
@@ -56,7 +56,7 @@ Before mint creation the app reads the actual account-rent costs, network fee an
 
 ## Current verification status
 
-The preceding source passed 69 automated tests, type checks, lint and the optimized Node 22 build. Current validation details are linked from PR #2 and the separate Verification-Solana.txt release record. The public short address is hosted on Vercel; browser inspection verified the public page and the synthetic practice controls. Live wallet creation, backup restoration, pool trading and sale signing have not been independently verified end to end. An earlier live check reached the closed RPC faucet (HTTP 410), before token/pool/funding/purchases. The complete funded on-chain flow still needs devnet verification. Mainnet remains disabled.
+Build validation and funded live verification are separate checks; current results are linked from PR #2 and the separate Verification-Solana.txt release record. The public short address is hosted on Vercel; browser inspection verified navigation, account setup messaging, liquidity controls and live research. Hosted backup restoration and the complete funded launch/trading/removal/collection workflow have not been independently verified end to end. An earlier live check reached the closed RPC faucet (HTTP 410), before token/pool/funding/purchases. The staged live test now covers the full SDK flow and records its first failing boundary without hiding failure. Mainnet remains disabled.
 
 ## Complete encrypted project snapshots
 

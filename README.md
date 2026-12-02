@@ -1,6 +1,6 @@
 # NovaPulse
 
-A hosted Solana **devnet** launch studio with a responsive dashboard, encrypted wallet vault, standard Token-2022 creation, Raydium test pools, a reviewed 40-wallet buying batch individually reviewed sales and reviewed SOL collection to your receiving wallet. Mainnet and real-money trading remain disabled.
+A hosted Solana **devnet** launch studio with a responsive dashboard, encrypted wallet vault, standard Token-2022 creation, Raydium test pools, a reviewed 40-wallet buying batch, individually reviewed sales and reviewed SOL collection to your receiving wallet. Mainnet and real-money trading remain disabled.
 
 **Open online:** https://novapulse-nine.vercel.app — no local hosting or Discord login is required for the launch studio.
 
@@ -47,6 +47,6 @@ For a production-style local run, use `npm run build` then `npm start`. Stop it 
 
 See [Solana implementation and recovery](docs/solana-devnet.md). Run `npm test`, `npm run typecheck`, `npm run lint` and `npm run build`; GitHub Actions runs the same checks with Node 22. Server and client verify the canonical devnet genesis hash, and the RPC proxy permits only the needed methods. A configured mainnet provider is rejected.
 
-Automated SDK fixtures use mocked RPC responses. The complete funded token → pool → 40 buys → sale sequence remains unverified on-chain; passing tests and a successful deployment do not establish that this entire flow has passed live testing. This is a devnet development release.
+Automated SDK fixtures use mocked RPC responses. The complete funded token → pool → 40 buys → sale → LP removal → collection sequence remains unverified on-chain; passing tests and a successful deployment do not establish that this entire flow has passed live testing. The separate [funded verification guide](docs/live-verification.md) explains the staged live check and its public report. This is a devnet development release.
 
 The former Ethereum read-only dashboard remains at `/dashboard`. Its optional Discord/account and portfolio configuration is documented in [the legacy dashboard guide](docs/legacy-dashboard.md). Legacy framework/auth upgrades, dependency security review and rotation of previously committed provider credentials remain separate work before any production financial release.

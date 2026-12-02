@@ -5,6 +5,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      live_devnet:
+        description: 'Run one fresh devnet-only funded smoke test (requires the public faucet)'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -28,8 +33,24 @@ jobs:
         with:
           name: solana-lockfile
           path: package-lock.json
-      - name: One-time live devnet smoke test
-        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[devnet-smoke]')
-        continue-on-error: true
-        timeout-minutes: 8
+  live-devnet:
+    name: Funded devnet workflow
+    needs: build
+    if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[devnet-smoke]')) || (github.event_name == 'workflow_dispatch' && inputs.live_devnet)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps --ignore-scripts
+      - name: Launch, 40 purchases, sale, LP removal and collection
         run: node scripts/devnet-smoke.cjs
+      - name: Save public verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: devnet-smoke-report
+          path: test-results/devnet-smoke.json
