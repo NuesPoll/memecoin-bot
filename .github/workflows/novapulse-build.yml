@@ -1,14 +1,17 @@
-name: NovaPulse build validation
-
+name: NovaPulse validation
 on:
   push:
-    branches:
-      - fix/novapulse-sentry-build
+    branches: [main, fix/novapulse-dashboard, feat/solana-launch-batch]
   pull_request:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
-
+    inputs:
+      live_devnet:
+        description: 'Run one fresh devnet-only funded smoke test (requires the public faucet)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,7 +21,36 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install dependencies
-        run: yarn install --non-interactive
-      - name: Build Next.js
-        run: yarn build
+          cache: npm
+      - run: npm ci --legacy-peer-deps --ignore-scripts
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - name: Save reproducible dependency lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solana-lockfile
+          path: package-lock.json
+  live-devnet:
+    name: Funded devnet workflow
+    needs: build
+    if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[devnet-smoke]')) || (github.event_name == 'workflow_dispatch' && inputs.live_devnet)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps --ignore-scripts
+      - name: Launch, 40 purchases, sale, LP removal and collection
+        run: node scripts/devnet-smoke.cjs
+      - name: Save public verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: devnet-smoke-report
+          path: test-results/devnet-smoke.json
